@@ -1,0 +1,372 @@
+                                                   The Jenner System                18:15 Friday, December 4, 2026     1
+
+                                                   The CORR Procedure
+
+                                        Pearson Correlation Coefficients, N = 87
+                                              Prob > |r| under H0: Rho=0
+
+                                                                 default_cus12
+
+                                         app_number_of_children       -0.03891
+                                                                        0.7205
+
+                                         app_income                   -0.00506
+                                                                        0.9629
+
+                                         app_spendings                 0.05674
+                                                                        0.6017
+
+                                         app_num_cars                  0.03314
+                                                                        0.7606
+
+                                         app_num_job_code             -0.01475
+                                                                        0.8921
+
+                                         app_num_marital_status        0.03314
+                                                                        0.7606
+
+                                         app_num_city                 -0.05409
+                                                                        0.6188
+
+                                         app_num_home_status           0.14237
+                                                                        0.1883
+                                                   The Jenner System                18:15 Friday, December 4, 2026     2
+
+                                                   The CORR Procedure
+
+                                        Pearson Correlation Coefficients, N = 87
+                                              Prob > |r| under H0: Rho=0
+
+                                                                default_cus12
+
+                                          act_CMax_Due               -0.07561
+                                                                       0.4864
+
+                                          act_CMin_Due                0.03006
+                                                                       0.7822
+
+                                          act_cus_dueutl              0.14237
+                                                                       0.1883
+
+                                          act_cus_n_loans_act        -0.01475
+                                                                       0.8921
+
+                                          act_cus_cc                  0.14237
+                                                                       0.1883
+
+                                          act_Cncr                   -0.00186
+                                                                       0.9864
+
+                                          act_CMax_Days              -0.06865
+                                                                       0.5275
+
+                                          act_CMin_Days               0.07011
+                                                                       0.5187
+
+                                          act_cus_n_statB            -0.03891
+                                                                       0.7205
+
+                                          act_cus_n_loans_hist       -0.00186
+                                                                       0.9864
+
+                                          act_cus_loan_number         0.01399
+                                                                       0.8977
+
+                                          act_cus_seniority          -0.01836
+                                                                       0.8660
+
+                                          act_age                     0.01399
+                                                                       0.8977
+
+                                          act_cus_n_statC             0.39865
+                                                                       0.0001
+
+                                          act_cus_pins               -0.01475
+                                                                       0.8921
+
+                                          act_cus_utl                -0.05028
+                                                                       0.6438
+                                                   The Jenner System                18:15 Friday, December 4, 2026     3
+
+                                                   The CORR Procedure
+
+                                        Pearson Correlation Coefficients, N = 58
+                                              Prob > |r| under H0: Rho=0
+
+                                                                 default_cus12
+
+                                         app_number_of_children        0.00924
+                                                                        0.9451
+
+                                         app_income                    0.12490
+                                                                        0.3502
+
+                                         app_spendings                 0.05924
+                                                                        0.6587
+
+                                         app_num_cars                  0.03525
+                                                                        0.7928
+
+                                         app_num_job_code              0.00924
+                                                                        0.9451
+
+                                         app_num_marital_status        0.03525
+                                                                        0.7928
+
+                                         app_num_city                 -0.27593
+                                                                        0.0360
+
+                                         app_num_home_status          -0.02594
+                                                                        0.8467
+                                                   The Jenner System                18:15 Friday, December 4, 2026     4
+
+                                                   The CORR Procedure
+
+                                        Pearson Correlation Coefficients, N = 58
+                                              Prob > |r| under H0: Rho=0
+
+                                                                default_cus12
+
+                                          act_CMax_Due                0.04737
+                                                                       0.7240
+
+                                          act_CMin_Due               -0.15860
+                                                                       0.2344
+
+                                          act_cus_dueutl             -0.02594
+                                                                       0.8467
+
+                                          act_cus_n_loans_act        -0.26434
+                                                                       0.0449
+
+                                          act_cus_cc                 -0.02594
+                                                                       0.8467
+
+                                          act_Cncr                    0.07577
+                                                                       0.5719
+
+                                          act_CMax_Days              -0.04025
+                                                                       0.7642
+
+                                          act_CMin_Days              -0.12049
+                                                                       0.3676
+
+                                          act_cus_n_statB             0.00924
+                                                                       0.9451
+
+                                          act_cus_n_loans_hist        0.07577
+                                                                       0.5719
+
+                                          act_cus_loan_number        -0.14826
+                                                                       0.2667
+
+                                          act_cus_seniority           0.16605
+                                                                       0.2129
+
+                                          act_age                    -0.14826
+                                                                       0.2667
+
+                                          act_cus_n_statC             0.01705
+                                                                       0.8989
+
+                                          act_cus_pins               -0.26434
+                                                                       0.0449
+
+                                          act_cus_utl                 0.14546
+                                                                       0.2759
+                                                   The Jenner System                18:15 Friday, December 4, 2026     5
+
+                                                 The LOGISTIC Procedure
+                                                   Model Information             
+
+                                      Data Set                   WORK.NUM_TRAIN  
+                                      Response Variable          default_cus12   
+                                      Number of Response Levels  2               
+                                      Model                      binary logit    
+                                      Optimization Technique     Fisher's scoring
+
+                                         Number of Observations Read        87
+                                         Number of Observations Used        87
+
+                                                   Response Profile               
+                                       Probability modeled is default_cus12='1'   
+
+                                     Ordered Value  default_cus12  Total Frequency
+                                     -------------  -------------  ---------------
+                                                 1  0                           50
+                                                 2  1                           37
+
+                                               Model Convergence Status           
+
+                                     Convergence criterion (GCONV=1E-8) satisfied.
+
+                                    Deviance and Pearson Goodness-of-Fit Statistics  
+
+                                  Criterion     Value        DF  Value/DF  Pr > ChiSq
+                                  ---------  --------  --------  --------  ----------
+                                  Deviance   115.8003        80    1.4475      0.0055
+                                  Pearson     86.6732        80    1.0834      0.2857
+
+                                             Number of unique profiles: 87
+
+                                                 Model Fit Statistics                
+
+                                  Criterion  Intercept Only  Intercept and Covariates
+                                  ---------  --------------  ------------------------
+                                  AIC               120.608                   129.800
+                                  SC                120.608                   147.062
+                                  -2 Log L          120.608                   115.800
+
+                                  R-Square    0.0538  Max-rescaled R-Square    0.0717
+
+                                         Testing Global Null Hypothesis: BETA=0      
+
+                                   Test              Chi-Square        DF  Pr > ChiSq
+                                   ----------------  ----------  --------  ----------
+                                   Likelihood Ratio      4.8073         7      0.6835
+                                   Score                 4.6962         7      0.6970
+                                   Wald                  4.4795         7      0.7232
+
+                                       Analysis of Maximum Likelihood Estimates                       
+
+                 Parameter                   DF  Estimate  Standard Error  Wald Chi-Square  Pr > ChiSq
+                 --------------------  --------  --------  --------------  ---------------  ----------
+                 act_CMax_Due                 1  -0.00258         0.00455           0.3220      0.5704
+                 act_cus_n_loans_act          1   -0.1621          0.7164           0.0512      0.8210
+                 act_cus_utl                  1   -0.4004          0.7739           0.2677      0.6049
+                 act_cus_cc                   1    0.3608          0.2735           1.7393      0.1872
+                 app_num_job_code             1    0.1203          0.7830           0.0236      0.8779
+                 app_num_cars                 1    0.2311          0.5073           0.2076      0.6486
+                 app_num_city                 1   -0.1224          0.2956           0.1714      0.6789
+                 app_num_marital_stat         0         0               .                .           .
+                 app_num_home_status          0         0               .                .           .
+
+                                                  Odds Ratio Estimates                      
+
+                                                                  95% Wald Confidence Limits
+                            Effect                Point Estimate                            
+                            --------------------  --------------  ------------  ------------
+                            act_CMax_Due                   0.997         0.989         1.006
+                            act_cus_n_loans_act            0.850         0.209         3.463
+                            act_cus_utl                    0.670         0.147         3.054
+                            act_cus_cc                     1.434         0.839         2.452
+                            app_num_job_code               1.128         0.243         5.233
+                            app_num_cars                   1.260         0.466         3.406
+                            app_num_city                   0.885         0.496         1.579
+                            app_num_marital_stat           1.000         1.000         1.000
+                            app_num_home_status            1.000         1.000         1.000
+
+                             Association of Predicted Probabilities and Observed Responses
+
+                             Percent Concordant      60.5  Somers' D     0.211
+                             Percent Discordant      39.5  Gamma         0.211
+                             Percent Tied             0.0  Tau-a         0.104
+                             Pairs                   1850  c             0.605
+
+                                   Parameter Estimates and Wald Confidence Intervals  
+
+                                                                 95% Confidence Limits
+                                  Parameter            Estimate                       
+                                  -------------------  --------  ----------  ---------
+                                  act_CMax_Due         -0.00258     -0.0115    0.00634
+                                  act_cus_n_loans_act   -0.1621     -1.5663     1.2421
+                                  act_cus_utl           -0.4004     -1.9173     1.1164
+                                  act_cus_cc             0.3608     -0.1754     0.8969
+                                  app_num_job_code       0.1203     -1.4144     1.6550
+                                  app_num_cars           0.2311     -0.7631     1.2254
+                                  app_num_city          -0.1224     -0.7017     0.4570
+
+                                  Odds Ratio Estimates and Wald Confidence Intervals       
+
+                                                                      95% Confidence Limits
+                            Effect                    Unit  Estimate                       
+                            --------------------  --------  --------  ----------  ---------
+                            act_CMax_Due            1.0000     0.997       0.989      1.006
+                            act_cus_n_loans_act     1.0000     0.850       0.209      3.463
+                            act_cus_utl             1.0000     0.670       0.147      3.054
+                            act_cus_cc              1.0000     1.434       0.839      2.452
+                            app_num_job_code        1.0000     1.128       0.243      5.233
+                            app_num_cars            1.0000     1.260       0.466      3.406
+                            app_num_city            1.0000     0.885       0.496      1.579
+                            app_num_marital_stat    1.0000     1.000       1.000      1.000
+                            app_num_home_status     1.0000     1.000       1.000      1.000
+
+                                                 Estimated Covariance Matrix                                                 
+
+Parameter            act_CMax_Due  act_cus_n_loans_act  act_cus_utl  act_cus_cc  app_num_job_code  app_num_cars  app_num_city
+-------------------  ------------  -------------------  -----------  ----------  ----------------  ------------  ------------
+act_CMax_Due             0.000021             -0.00145     4.878E-6    0.000032          0.001326      0.000186      -0.00012
+act_cus_n_loans_act      -0.00145             0.513275     -0.29693    -0.07114          -0.53562      -0.05535      -0.05413
+act_cus_utl              4.878E-6             -0.29693     0.598954    -0.01403          0.306062      0.011778      -0.00781
+act_cus_cc               0.000032             -0.07114     -0.01403    0.074826          0.065571      0.005086      0.003223
+app_num_job_code         0.001326             -0.53562     0.306062    0.065571          0.613111      0.007937         0.033
+app_num_cars             0.000186             -0.05535     0.011778    0.005086          0.007937      0.257357      -0.02327
+app_num_city             -0.00012             -0.05413     -0.00781    0.003223             0.033      -0.02327      0.087371
+
+                                                Estimated Correlation Matrix                                                 
+
+Parameter            act_CMax_Due  act_cus_n_loans_act  act_cus_utl  act_cus_cc  app_num_job_code  app_num_cars  app_num_city
+-------------------  ------------  -------------------  -----------  ----------  ----------------  ------------  ------------
+act_CMax_Due                    1             -0.44323     0.001385    0.025459          0.372156      0.080681       -0.0857
+act_cus_n_loans_act      -0.44323                    1     -0.53553    -0.36298          -0.95479       -0.1523      -0.25561
+act_cus_utl              0.001385             -0.53553            1    -0.06627          0.505061      0.029999      -0.03413
+act_cus_cc               0.025459             -0.36298     -0.06627           1          0.306136      0.036647       0.03986
+app_num_job_code         0.372156             -0.95479     0.505061    0.306136                 1       0.01998       0.14258
+app_num_cars             0.080681              -0.1523     0.029999    0.036647           0.01998             1      -0.15516
+app_num_city              -0.0857             -0.25561     -0.03413     0.03986           0.14258      -0.15516             1
+
+                                       Partition for the Hosmer and Lemeshow Test        
+
+                                                   default_cus12 = 1   default_cus12 = 0
+                                  Group     Total  Observed  Expected  Observed  Expected
+                               --------  --------  --------  --------  --------  --------
+                                      1         9         1      2.48         8      6.52
+                                      2         9         2      2.97         7      6.03
+                                      3         9         4      3.25         5      5.75
+                                      4         9         4      3.50         5      5.50
+                                      5         9         4      3.73         5      5.27
+                                      6         9         7      3.97         2      5.03
+                                      7         9         4      4.23         5      4.77
+                                      8         9         5      4.49         4      4.51
+                                      9         9         2      4.86         7      4.14
+                                     10         6         4      3.51         2      2.49
+
+                                        Hosmer and Lemeshow Goodness-of-Fit Test
+
+                                        Chi-Square        DF  Pr > ChiSq
+                                        ----------  --------  ----------
+                                           10.2167         8      0.2501
+
+                                Classification Table
+
+ Prob              Correct                Incorrect                  Percentages
+Level     Event   Non-Event    Event    Non-Event    Correct  Sensitivity  Specificity   Pos Pred   Neg Pred
+-----     -----   ---------    -----    ---------    -------  -----------  -----------  ---------  ---------
+0.180        37           0       50            0       42.5        100.0          0.0       42.5          .
+0.200        36           0       50            1       41.4         97.3          0.0       41.9        0.0
+0.220        36           0       50            1       41.4         97.3          0.0       41.9        0.0
+0.240        36           0       50            1       41.4         97.3          0.0       41.9        0.0
+0.260        35           0       50            2       40.2         94.6          0.0       41.2        0.0
+0.280        35           1       49            2       41.4         94.6          2.0       41.7       33.3
+0.300        33           3       47            4       41.4         89.2          6.0       41.3       42.9
+0.320        32           7       43            5       44.8         86.5         14.0       42.7       58.3
+0.340        29           8       42            8       42.5         78.4         16.0       40.8       50.0
+0.360        26          11       39           11       42.5         70.3         22.0       40.0       50.0
+0.380        22          16       34           15       43.7         59.5         32.0       39.3       51.6
+0.400        17          17       33           20       39.1         45.9         34.0       34.0       45.9
+0.420        13          21       29           24       39.1         35.1         42.0       31.0       46.7
+0.440        11          25       25           26       41.4         29.7         50.0       30.6       49.0
+0.460         9          30       20           28       44.8         24.3         60.0       31.0       51.7
+0.480         6          30       20           31       41.4         16.2         60.0       23.1       49.2
+0.500         4          32       18           33       41.4         10.8         64.0       18.2       49.2
+0.520         4          35       15           33       44.8         10.8         70.0       21.1       51.5
+0.540         2          39       11           35       47.1          5.4         78.0       15.4       52.7
+0.560         1          41        9           36       48.3          2.7         82.0       10.0       53.2
+0.580         0          41        9           37       47.1          0.0         82.0        0.0       52.6
+0.600         0          45        5           37       51.7          0.0         90.0        0.0       54.9
+0.620         0          48        2           37       55.2          0.0         96.0        0.0       56.5
+0.640         0          49        1           37       56.3          0.0         98.0        0.0       57.0
+0.660         0          49        1           37       56.3          0.0         98.0        0.0       57.0
+0.680         0          49        1           37       56.3          0.0         98.0        0.0       57.0
+0.700         0          50        0           37       57.5          0.0        100.0          .       57.5
+

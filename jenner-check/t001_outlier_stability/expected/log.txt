@@ -1,0 +1,889 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* sample stand-in for project.abt_sam_beh_train / _valid: 36 and 30 rows, periods 2004, 2011, 2018 */
+4          libname project "." ;
+NOTE: Library PROJECT assigned path=..
+5          data project.abt_sam_beh_train;
+6            length period $6;
+7            do i = 1 to 36;
+8              period = scan("200401 201106 201812", 1 + mod(i,3), " ");
+9              app_income = 3000 + 150*i + ifn(i=7, 9000, 0);
+10             app_spendings = 1200 + 20*i + ifn(mod(i,9)=0, 2500, 0);
+11             act_cus_utl = mod(i*7, 11)/10;
+12             act_age = 20 + mod(i*3, 40);
+13             output;
+14           end;
+15           drop i;
+16         run;
+NOTE: DATA PROJECT.ABT_SAM_BEH_TRAIN
+
+
+NOTE: The data set PROJECT.ABT_SAM_BEH_TRAIN has 36 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+17         data project.abt_sam_beh_valid;
+18           length period $6;
+19           do i = 1 to 30;
+20             period = scan("200401 201106 201812", 1 + mod(i,3), " ");
+21             app_income = 3100 + 140*i + ifn(i=11, 8000, 0);
+22             app_spendings = 1250 + 18*i + ifn(mod(i,10)=0, 2200, 0);
+23             act_cus_utl = mod(i*5, 13)/10;
+24             act_age = 21 + mod(i*4, 38);
+25             output;
+26           end;
+27           drop i;
+28         run;
+NOTE: DATA PROJECT.ABT_SAM_BEH_VALID
+
+
+NOTE: The data set PROJECT.ABT_SAM_BEH_VALID has 30 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+29
+30
+31
+32         /*tworzenie zbioru train*/
+33         data zbior_train;
+34         set project.abt_sam_beh_train ;
+35         run;
+NOTE: DATA WORK.ZBIOR_TRAIN
+
+
+NOTE: There were 36 observations read from the data set PROJECT.ABT_SAM_BEH_TRAIN.
+NOTE: The data set WORK.ZBIOR_TRAIN has 36 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37         /*tworzenie zbioru valid*/
+38         data zbior_valid;
+39         set project.abt_sam_beh_valid ;
+40         run;
+NOTE: DATA WORK.ZBIOR_VALID
+
+
+NOTE: There were 30 observations read from the data set PROJECT.ABT_SAM_BEH_VALID.
+NOTE: The data set WORK.ZBIOR_VALID has 30 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+41
+42         /* Punkt 3
+43         Analiza warto�ci nietypowych, odstaj�cych lub og�lnie nieregularno�ci rozk�ad�w, ich
+44         udzia��w w czasie (czyli stabilno�ci w czasie) i por�wnywania udzia��w pomi�dzy zbiorami
+45         train i valid (czyli stabilno�ci na zbiorach) w postaci szczeg�owego raportu tabelarycznego */
+46
+47         /* podstawowe statystyki na zbiorach */
+48
+49         proc means data=work.zbior_train N NMISS MEAN STD MIN MAX STD CV SKEW KURT;
+50         output out=stat_train;
+51         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STAT_TRAIN has 5 observations and 7 variables.
+NOTE: PROC MEANS statement used.
+52
+53         proc means data=work.zbior_valid N NMISS MEAN STD MIN MAX STD CV SKEW KURT;
+54         output out=stat_valid;
+55         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STAT_VALID has 5 observations and 7 variables.
+NOTE: PROC MEANS statement used.
+56
+57
+58         /* makro zliczaj�ce obserwacje odstaj�ce dla wszystkich zmiennych */
+59
+60         %macro count_outliers(input, obs, output);
+61
+62         proc means data=&input noprint;
+63         output out=statistics(drop=_TYPE_ _FREQ_);
+64         run;
+65
+66         proc transpose data=statistics out=stat_T;
+67         id _STAT_;
+68         run;
+69
+70         proc transpose data=&input out=data_T;
+71         run;
+72
+73         /* regu�a 3 odchyle� standardowych */
+74
+75          data boundries;
+76          set stat_T;
+77          top = MEAN + 3*STD;
+78          bottom = MEAN - 3*STD;
+79          rename N = non_missing;
+80          run;
+81
+82          proc sort data = boundries;
+83          by _name_;
+84          run;
+85
+86          proc sort data = data_T;
+87          by _name_;
+88          run;
+89
+90         data merge0;
+91         merge boundries(in=a) data_T(in=b);
+92         by _name_;
+93         if a and b;
+94         run;
+95
+96         /* liczenie obserwacji odstaj�cych */
+97
+98         data merge1;
+99         set merge0;
+100        array values{&obs} col1--col&obs;
+101        do i=1 to &obs;
+102          if values{i} > top then powyzej=sum(powyzej,1);
+103        end;
+104        run;
+105
+106        data merge2;
+107        set merge1;
+108        array values{&obs} col1--col&obs;
+109        do i=1 to &obs;
+110          if values{i} < bottom then ponizej=sum(ponizej,1);
+111        end;
+112        run;
+113
+114        /* procentowy udzia� odstaj�cych */
+115
+116        data odstajace&output;
+117        set merge2;
+118        array change _numeric_;
+119                do over change;
+120                    if change=. then change=0;
+121                end;
+122        odst = powyzej + ponizej;
+123        odstajace_procentowo= odst/non_missing;
+124        format odstajace_procentowo percent8.2;
+125        keep _NAME_ non_missing odst odstajace_procentowo;
+126        rename _NAME_ = zmienna non_missing = non_missing_&output odst = odstajace_&output odstajace_procentowo = odstajace_procentowo_&output;
+127        run;
+128
+129        proc print;
+130        run;
+131
+132        %mend count_outliers;
+133
+134
+135        %count_outliers(work.zbior_train, 36, train);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.ZBIOR_TRAIN
+
+NOTE: The data set WORK.DATA_T has 4 observations and 37 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 37 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 44 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 46 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 47 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACETRAIN
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACETRAIN has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACETRAIN
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+136        %count_outliers(work.zbior_valid, 30, valid);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.ZBIOR_VALID
+
+NOTE: The data set WORK.DATA_T has 4 observations and 31 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 31 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 38 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 40 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 41 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACEVALID
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACEVALID has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACEVALID
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+137
+138
+139        /* Por�wnanie liczby obserwacji odst�j�cych w zbiorach train i valid */
+140
+141        data odstajace_train_valid;
+142        merge odstajacetrain(in=a) odstajacevalid(in=b);
+143        by zmienna;
+144        if a and b;
+145        keep zmienna odstajace_procentowo_train odstajace_procentowo_valid porownanie;
+146        porownanie = odstajace_procentowo_train / odstajace_procentowo_valid;
+147        run;
+NOTE: DATA WORK.ODSTAJACE_TRAIN_VALID
+
+NOTE: Division by zero detected at line 146 column 41.
+a=1 b=1 zmienna=act_age non_missing_train=36 odstajace_train=0 odstajace_procentowo_train=0.00% non_missing_valid=30
+odstajace_valid=0 odstajace_procentowo_valid=0.00% porownanie=. FIRST.zmienna=1 LAST.zmienna=1 _ERROR_=1 _N_=1
+NOTE: Division by zero detected at line 146 column 41.
+a=1 b=1 zmienna=act_cus_utl non_missing_train=36 odstajace_train=0 odstajace_procentowo_train=0.00% non_missing_valid=30
+odstajace_valid=0 odstajace_procentowo_valid=0.00% porownanie=. FIRST.zmienna=1 LAST.zmienna=1 _ERROR_=1 _N_=2
+NOTE: Mathematical operations could not be performed at the following
+      places. The results of the operations have been set to missing
+      values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      2 at 146:41
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN.
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID.
+NOTE: The data set WORK.ODSTAJACE_TRAIN_VALID has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+148
+149
+150        /* posortowane tabele
+151
+152        proc sort data=work.odstajacetrain;
+153        by descending odstajace_procentowo_train;
+154        run;
+155
+156        proc sort data=work.odstajacevalid;
+157        by descending odstajace_procentowo_valid;
+158        run;
+159
+160        proc sort data=work.odstajace_train_valid;
+161        by descending porownanie;
+162        run;
+163
+164        */
+165
+166        /* zmiana udzia�u obserwacji odstaj�cych mi�dzy 2004 a 2018 rokiem */
+167
+168        data t2004;
+169        set zbior_train;
+170        where period contains "2004";
+171        run;
+NOTE: DATA WORK.T2004
+
+
+NOTE: There were 12 observations read from the data set WORK.ZBIOR_TRAIN.
+      WHERE period contains '2004';
+NOTE: The data set WORK.T2004 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+172
+173        data t2011;
+174        set zbior_train;
+175        where period contains "2011";
+176        run;
+NOTE: DATA WORK.T2011
+
+
+NOTE: There were 12 observations read from the data set WORK.ZBIOR_TRAIN.
+      WHERE period contains '2011';
+NOTE: The data set WORK.T2011 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+177
+178        data t2018;
+179        set zbior_train;
+180        where period contains "2018";
+181        run;
+NOTE: DATA WORK.T2018
+
+
+NOTE: There were 12 observations read from the data set WORK.ZBIOR_TRAIN.
+      WHERE period contains '2018';
+NOTE: The data set WORK.T2018 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+182
+183        %count_outliers(work.t2004, 12, train_2004);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.T2004
+
+NOTE: The data set WORK.DATA_T has 4 observations and 13 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 13 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACETRAIN_2004
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACETRAIN_2004 has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACETRAIN_2004
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN_2004.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+184        %count_outliers(work.t2011, 12, train_2011);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.T2011
+
+NOTE: The data set WORK.DATA_T has 4 observations and 13 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 13 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACETRAIN_2011
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACETRAIN_2011 has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACETRAIN_2011
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN_2011.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+185        %count_outliers(work.t2018, 12, train_2018);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.T2018
+
+NOTE: The data set WORK.DATA_T has 4 observations and 13 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 13 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACETRAIN_2018
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACETRAIN_2018 has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACETRAIN_2018
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN_2018.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+186
+187        data odstajace_train_czas;
+188        merge odstajacetrain_2004(in=a) odstajacetrain_2011(in=b) odstajacetrain_2018(in=c);
+189        by zmienna;
+190        if a and b and c;
+191        keep zmienna odstajace_procentowo_train_2004 odstajace_procentowo_train_2011 odstajace_procentowo_train_2018;
+192        run;
+NOTE: DATA WORK.ODSTAJACE_TRAIN_CZAS
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN_2004.
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN_2011.
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACETRAIN_2018.
+NOTE: The data set WORK.ODSTAJACE_TRAIN_CZAS has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+193
+194
+195        /* analogicznie dla zbioru valid */
+196
+197        data v2004;
+198        set zbior_valid;
+199        where period contains "2004";
+200        run;
+NOTE: DATA WORK.V2004
+
+
+NOTE: There were 10 observations read from the data set WORK.ZBIOR_VALID.
+      WHERE period contains '2004';
+NOTE: The data set WORK.V2004 has 10 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+201
+202        data v2011;
+203        set zbior_valid;
+204        where period contains "2011";
+205        run;
+NOTE: DATA WORK.V2011
+
+
+NOTE: There were 10 observations read from the data set WORK.ZBIOR_VALID.
+      WHERE period contains '2011';
+NOTE: The data set WORK.V2011 has 10 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+206
+207        data v2018;
+208        set zbior_valid;
+209        where period contains "2018";
+210        run;
+NOTE: DATA WORK.V2018
+
+
+NOTE: There were 10 observations read from the data set WORK.ZBIOR_VALID.
+      WHERE period contains '2018';
+NOTE: The data set WORK.V2018 has 10 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+211
+212        %count_outliers(work.v2004, 10, valid_2004);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.V2004
+
+NOTE: The data set WORK.DATA_T has 4 observations and 11 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 11 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACEVALID_2004
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACEVALID_2004 has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACEVALID_2004
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID_2004.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+213        %count_outliers(work.v2011, 10, valid_2011);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.V2011
+
+NOTE: The data set WORK.DATA_T has 4 observations and 11 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 11 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACEVALID_2011
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACEVALID_2011 has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACEVALID_2011
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID_2011.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+214        %count_outliers(work.v2018, 10, valid_2018);
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STATISTICS has 5 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: PROC TRANSPOSE data=WORK.STATISTICS
+
+NOTE: The data set WORK.STAT_T has 4 observations and 6 variables.
+NOTE: PROC TRANSPOSE data=WORK.V2018
+
+NOTE: The data set WORK.DATA_T has 4 observations and 11 variables.
+NOTE: DATA WORK.BOUNDRIES
+
+
+NOTE: There were 4 observations read from the data set WORK.STAT_T.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.BOUNDRIES
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: The data set WORK.BOUNDRIES has 4 observations and 8 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC SORT data=WORK.DATA_T
+
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.DATA_T has 4 observations and 11 variables.
+NOTE: PROC SORT statement used.
+NOTE: DATA WORK.MERGE0
+
+
+NOTE: There were 4 observations read from the data set WORK.BOUNDRIES.
+NOTE: There were 4 observations read from the data set WORK.DATA_T.
+NOTE: The data set WORK.MERGE0 has 4 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE1
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE0.
+NOTE: The data set WORK.MERGE1 has 4 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.MERGE2
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE1.
+NOTE: The data set WORK.MERGE2 has 4 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA WORK.ODSTAJACEVALID_2018
+
+
+NOTE: There were 4 observations read from the data set WORK.MERGE2.
+NOTE: The data set WORK.ODSTAJACEVALID_2018 has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.ODSTAJACEVALID_2018
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID_2018.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+215
+216        data odstajace_valid_czas;
+217        merge odstajacevalid_2004(in=a) odstajacevalid_2011(in=b) odstajacevalid_2018(in=c);
+218        by zmienna;
+219        if a and b and c;
+220        keep zmienna odstajace_procentowo_valid_2004 odstajace_procentowo_valid_2011 odstajace_procentowo_valid_2018;
+221        run;
+NOTE: DATA WORK.ODSTAJACE_VALID_CZAS
+
+
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID_2004.
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID_2011.
+NOTE: There were 4 observations read from the data set WORK.ODSTAJACEVALID_2018.
+NOTE: The data set WORK.ODSTAJACE_VALID_CZAS has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
