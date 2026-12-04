@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_default_logistic",
+  "source_file": "Zadanie_5.sas",
+  "source_blob_sha": "566f62e35cc31c9e8d0009366e62d646373b44aa",
+  "source_commit": "6e2269bb8ae87f519f3a0a927f1efeca3f351516",
+  "notes": "Default-risk prep and PROC LOGISTIC model (ROC plot, CTABLE, LACKFIT) on a small sample ABT with the original column names; libname via autoexec, script unchanged"
+}

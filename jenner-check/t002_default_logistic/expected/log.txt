@@ -1,0 +1,507 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* sample stand-in for Projekt.abt_sam_beh_train / _valid (same column names as the original ABT) */
+4          libname Projekt "." ;
+NOTE: Library PROJEKT assigned path=..
+5          data Projekt.abt_sam_beh_train;
+6            length app_char_job_code app_char_marital_status app_char_city app_char_home_status app_char_cars $14;
+7            do i = 1 to 90;
+8              job = mod(i*3, 4); mar = mod(i*1, 2); cty = mod(i*5, 4); hom = mod(i*7, 3); car = mod(i*5, 2);
+9              app_char_job_code = scan("Contract|Owner company|Permanent|Retired", 1+job, "|");
+10             app_char_marital_status = scan("Single|Maried", 1+mar, "|");
+11             app_char_city = scan("Small|Medium|Large|Big", 1+cty, "|");
+12             app_char_home_status = scan("Owner|Rental|With parents", 1+hom, "|");
+13             app_char_cars = scan("No|Owner", 1+car, "|");
+14             act_CMax_Due = mod(i*13, 17) * 10;
+15             act_CMin_Due = mod(i*5, 7);
+16             act_cus_dueutl = mod(i*3, 9) / 3;
+17             act_cus_n_loans_act = 1 + mod(i*7, 4);
+18             act_cus_cc = mod(i, 3);
+19             act_Cncr = mod(i*11, 6);
+20             act_CMax_Days = mod(i*19, 23);
+21             act_CMin_Days = mod(i*3, 5);
+22             act_cus_n_statB = mod(i, 4);
+23             act_cus_n_loans_hist = 1 + mod(i*5, 6);
+24             act_cus_loan_number = 1 + mod(i, 5);
+25             act_cus_seniority = 6 + mod(i*17, 60);
+26             act_age = 20 + mod(i*9, 45);
+27             act_cus_n_statC = mod(i*2, 3);
+28             act_cus_pins = mod(i*7, 4);
+29             act_cus_utl = mod(i*37, 100) / 100;
+30             app_number_of_children = mod(i*5, 4);
+31             app_income = 2500 + mod(i*371, 5200);
+32             app_spendings = 900 + mod(i*211, 2400);
+33             default_cus12 = (mod(i*3*3 + job + car*2 + mod(i*29,7), 5) in (0,1)) + 0;
+34             if mod(i, 23) = 0 then default_cus12 = 2;
+35             output;
+36           end;
+37           drop i job mar cty hom car;
+38         run;
+NOTE: DATA PROJEKT.ABT_SAM_BEH_TRAIN
+
+
+NOTE: The data set PROJEKT.ABT_SAM_BEH_TRAIN has 90 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+39         data Projekt.abt_sam_beh_valid;
+40           length app_char_job_code app_char_marital_status app_char_city app_char_home_status app_char_cars $14;
+41           do i = 1 to 60;
+42             job = mod(i*5, 4); mar = mod(i*1, 2); cty = mod(i*3, 4); hom = mod(i*7, 3); car = mod(i*5, 2);
+43             app_char_job_code = scan("Contract|Owner company|Permanent|Retired", 1+job, "|");
+44             app_char_marital_status = scan("Single|Maried", 1+mar, "|");
+45             app_char_city = scan("Small|Medium|Large|Big", 1+cty, "|");
+46             app_char_home_status = scan("Owner|Rental|With parents", 1+hom, "|");
+47             app_char_cars = scan("No|Owner", 1+car, "|");
+48             act_CMax_Due = mod(i*13, 17) * 10;
+49             act_CMin_Due = mod(i*5, 7);
+50             act_cus_dueutl = mod(i*3, 9) / 3;
+51             act_cus_n_loans_act = 1 + mod(i*7, 4);
+52             act_cus_cc = mod(i, 3);
+53             act_Cncr = mod(i*11, 6);
+54             act_CMax_Days = mod(i*19, 23);
+55             act_CMin_Days = mod(i*3, 5);
+56             act_cus_n_statB = mod(i, 4);
+57             act_cus_n_loans_hist = 1 + mod(i*5, 6);
+58             act_cus_loan_number = 1 + mod(i, 5);
+59             act_cus_seniority = 6 + mod(i*17, 60);
+60             act_age = 20 + mod(i*9, 45);
+61             act_cus_n_statC = mod(i*2, 3);
+62             act_cus_pins = mod(i*7, 4);
+63             act_cus_utl = mod(i*37, 100) / 100;
+64             app_number_of_children = mod(i*5, 4);
+65             app_income = 2500 + mod(i*371, 5200);
+66             app_spendings = 900 + mod(i*211, 2400);
+67             default_cus12 = (mod(i*5*3 + job + car*2 + mod(i*29,7), 5) in (0,1)) + 0;
+68             if mod(i, 23) = 0 then default_cus12 = 2;
+69             output;
+70           end;
+71           drop i job mar cty hom car;
+72         run;
+NOTE: DATA PROJEKT.ABT_SAM_BEH_VALID
+
+
+NOTE: The data set PROJEKT.ABT_SAM_BEH_VALID has 60 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+73
+74         *Wczytywanie danych;
+75
+76
+77         *Zbi�r train;
+78         data dane_train;
+79         set Projekt.abt_sam_beh_train ;
+80         where default_cus12 = 1 or default_cus12 = 0;
+81         run;
+NOTE: DATA WORK.DANE_TRAIN
+
+
+NOTE: There were 87 observations read from the data set PROJEKT.ABT_SAM_BEH_TRAIN.
+      WHERE default_cus12 in (1, 0);
+NOTE: The data set WORK.DANE_TRAIN has 87 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+82
+83
+84
+85         *Zbi�r valid;
+86         data dane_valid;
+87         set Projekt.abt_sam_beh_valid ;
+88         where default_cus12 = 1 or default_cus12 = 0;
+89         run;
+NOTE: DATA WORK.DANE_VALID
+
+
+NOTE: There were 58 observations read from the data set PROJEKT.ABT_SAM_BEH_VALID.
+      WHERE default_cus12 in (1, 0);
+NOTE: The data set WORK.DANE_VALID has 58 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+90
+91         */ tylko zmienne numeryczne;
+92         data num_train;
+93         set dane_train(keep=_NUMERIC_ default_cus12);
+94         run;
+NOTE: DATA WORK.NUM_TRAIN
+
+
+NOTE: There were 87 observations read from the data set WORK.DANE_TRAIN.
+NOTE: The data set WORK.NUM_TRAIN has 87 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         */Czy s� jakie� zmienne tekstowe?;
+97         data char_train;
+98         set dane_train(keep=_character_ default_cus12);
+99         run;
+NOTE: DATA WORK.CHAR_TRAIN
+
+
+NOTE: There were 87 observations read from the data set WORK.DANE_TRAIN.
+NOTE: The data set WORK.CHAR_TRAIN has 87 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+100
+101
+102        *SQL - do sprawdzania r�no�ci;
+103        proc sql;
+104        	create table check as
+105        	select distinct(default_cus12)  from dane_train;
+106        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.CHECK created, with 2 rows and 1 columns.
+NOTE: PROC SQL statement used.
+107
+108
+109        */ Wy��czenie ze zbioru zmiennych agreguj�cych - train;
+110
+111        data dane_model_p;
+112        set dane_train;
+113        keep
+114        default_cus12
+115        act_CMax_Due
+116        act_cus_dueutl
+117        act_CMin_Due
+118        act_cus_n_loans_act
+119        act_cus_cc
+120        act_Cncr
+121        act_CMax_Days
+122        app_char_home_status
+123        act_cus_n_statB
+124        app_number_of_children
+125        app_char_marital_status
+126        act_cus_n_loans_hist
+127        act_CMin_Days
+128        act_cus_loan_number
+129        app_income
+130        app_spendings
+131        act_cus_seniority
+132        app_char_city
+133        act_age
+134        act_cus_n_statC
+135        act_cus_pins
+136        app_char_cars
+137        app_char_job_code
+138        act_cus_utl
+139        ;
+140        run;
+NOTE: DATA WORK.DANE_MODEL_P
+
+
+NOTE: There were 87 observations read from the data set WORK.DANE_TRAIN.
+NOTE: The data set WORK.DANE_MODEL_P has 87 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+141
+142        */ Wy��czenie ze zbioru zmiennych agreguj�cych - valid;
+143
+144        data dane_model_v;
+145        set dane_valid;
+146        keep
+147        default_cus12
+148        act_CMax_Due
+149        act_cus_dueutl
+150        act_CMin_Due
+151        act_cus_n_loans_act
+152        act_cus_cc
+153        act_Cncr
+154        act_CMax_Days
+155        app_char_home_status
+156        act_cus_n_statB
+157        app_number_of_children
+158        app_char_marital_status
+159        act_cus_n_loans_hist
+160        act_CMin_Days
+161        act_cus_loan_number
+162        app_income
+163        app_spendings
+164        act_cus_seniority
+165        app_char_city
+166        act_age
+167        act_cus_n_statC
+168        act_cus_pins
+169        app_char_cars
+170        app_char_job_code
+171        act_cus_utl
+172        ;
+173        run;
+NOTE: DATA WORK.DANE_MODEL_V
+
+
+NOTE: There were 58 observations read from the data set WORK.DANE_VALID.
+NOTE: The data set WORK.DANE_MODEL_V has 58 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+174
+175
+176
+177
+178
+179
+180
+181
+182        *Rekategoryzacja zmiennych - wykresy dla kategorii ;
+183
+184        *Dane do makra;
+185        %let var_char=app_char_job_code
+186        	app_char_marital_status
+187        	app_char_city
+188        	app_char_home_status
+189        	app_char_cars;
+190        	%let var_dependant =default_cus12 ;
+191
+192
+193        *makro generuj�ce histogramy wraz z udzia�em zdarzenia default;
+194        %macro make_distribution(input_data, variables, target);
+195        	%local i var;
+196
+197        	%do i=1 %to %sysfunc(countw(&variables));
+198        		%let var = %scan(&variables, &i);
+199        		proc sgplot data=&input_data;
+200        		vbar &var /group=&target seglabel datalabel;
+201        		xaxis fitpolicy=rotatethin;
+202        		run;
+203        	%end;
+204        %mend;
+205
+206        *wywo�aj makro;
+207        %make_distribution(dane_model_p, &var_char, &var_dependant)
+NOTE: PROC SGPLOT data=WORK.DANE_MODEL_P
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+NOTE: PROC SGPLOT data=WORK.DANE_MODEL_P
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+NOTE: PROC SGPLOT data=WORK.DANE_MODEL_P
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot2.svg
+NOTE: PROC SGPLOT data=WORK.DANE_MODEL_P
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot3.svg
+NOTE: PROC SGPLOT data=WORK.DANE_MODEL_P
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot4.svg
+208
+209
+210
+211        *Rekategoryzacja zmiennych tekstowych z app_ w celu utworzenia monotonicznych bin�w;
+212        data dane_train_reko;
+213
+214        set dane_model_p;
+215        *brak posiadania auta zwi�ksza szans� na default;
+216
+217        if app_char_cars="No" then app_num_cars=0;
+218        else if app_char_cars="Owner" then app_num_cars=1;
+219
+220
+221        *Kontrakt najbardziej podatny na default, podczas gdy retired najmniej;
+222        *Stabilno�� przychod�w dzia�a pozytywnie na wyp�acalno��;
+223
+224        if app_char_job_code="Contract" then app_num_job_code=0;
+225        else if app_char_job_code="Owner company" then app_num_job_code=1;
+226        else if app_char_job_code="Permanent" then app_num_job_code=2;
+227        else if app_char_job_code="Retired" then app_num_job_code=3;
+228
+229        *Married bardziej podatny na default ni� single;
+230
+231        if app_char_marital_status="Single" then app_num_marital_status=0;
+232        else if app_char_marital_status="Maried" then app_num_marital_status=1;
+233
+234        *im mniejsze miasto tymn wi�ksza szansa na default;
+235
+236        if app_char_city="Small" then app_num_city=0;
+237        else if app_char_city="Medium" then app_num_city=1;
+238        else if app_char_city="Large"  then app_num_city=2;
+239        else if app_char_city="Big" then app_num_city=2;
+240
+241        * im mniejsza niezale�no�c mieszkaniowa tym wi�ksza szansa na default;
+242
+243        if app_char_home_status="Owner" then app_num_home_status=0;
+244        else if app_char_home_status="Rental" then app_num_home_status=1;
+245        else if app_char_home_status="With parents" then app_num_home_status=2;
+246
+247        run;
+NOTE: DATA WORK.DANE_TRAIN_REKO
+
+
+NOTE: There were 87 observations read from the data set WORK.DANE_MODEL_P.
+NOTE: The data set WORK.DANE_TRAIN_REKO has 87 observations and 30 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+248
+249        *rekategoryzacja dla zbioru valid;
+250        data dane_valid_reko;
+251
+252        set dane_model_v;
+253
+254        if app_char_cars="No" then app_num_cars=0;
+255        else if app_char_cars="Owner" then app_num_cars=1;
+256
+257        if app_char_job_code="Contract" then app_num_job_code=0;
+258        else if app_char_job_code="Owner company" then app_num_job_code=1;
+259        else if app_char_job_code="Permanent" then app_num_job_code=2;
+260        else if app_char_job_code="Retired" then app_num_job_code=3;
+261
+262        if app_char_marital_status="Single" then app_num_marital_status=0;
+263        else if app_char_marital_status="Maried" then app_num_marital_status=1;
+264
+265        if app_char_city="Small" then app_num_city=0;
+266        else if app_char_city="Medium" then app_num_city=1;
+267        else if app_char_city="Large"  then app_num_city=2;
+268        else if app_char_city="Big" then app_num_city=2;
+269
+270
+271        if app_char_home_status="Owner" then app_num_home_status=0;
+272        else if app_char_home_status="Rental" then app_num_home_status=1;
+273        else if app_char_home_status="With parents" then app_num_home_status=2;
+274
+275        run;
+NOTE: DATA WORK.DANE_VALID_REKO
+
+
+NOTE: There were 58 observations read from the data set WORK.DANE_MODEL_V.
+NOTE: The data set WORK.DANE_VALID_REKO has 58 observations and 30 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+276
+277
+278
+279
+280
+281        *Upewnienie si� �e zostan� tylko zmienne numeryczne - train;
+282        data num_train;
+283        set dane_train_reko(keep=_NUMERIC_ default_cus12);
+284        run;
+NOTE: DATA WORK.NUM_TRAIN
+
+
+NOTE: There were 87 observations read from the data set WORK.DANE_TRAIN_REKO.
+NOTE: The data set WORK.NUM_TRAIN has 87 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+285
+286
+287
+288        *Upewnienie si� �e zostan� tylko zmienne numeryczne - valid;
+289        data num_valid;
+290        set dane_valid_reko(keep=_NUMERIC_ default_cus12);
+291        run;
+NOTE: DATA WORK.NUM_VALID
+
+
+NOTE: There were 58 observations read from the data set WORK.DANE_VALID_REKO.
+NOTE: The data set WORK.NUM_VALID has 58 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+292
+293
+294        *korelacje dla zbioru train;
+295
+296        /*Pearson app train*/
+297
+298        proc corr nosimple data= num_train pearson;
+299        var default_cus12;
+300        with app:;
+301        ods output pearsoncorr=p;
+302        run;
+NOTE: PROC CORR data=WORK.NUM_TRAIN
+
+303
+304
+305        /*Pearson act train*/
+306
+307        proc corr nosimple data= num_train pearson;
+308        var default_cus12;
+309        with act:;
+310        ods output pearsoncorr=p;
+311        run;
+NOTE: PROC CORR data=WORK.NUM_TRAIN
+
+312
+313
+314        *korelacje dla zbioru valid;
+315
+316        /*Pearson app valid*/
+317
+318        proc corr nosimple data= num_valid pearson;
+319        var default_cus12;
+320        with app:;
+321        ods output pearsoncorr=p;
+322        run;
+NOTE: PROC CORR data=WORK.NUM_VALID
+
+323
+324
+325
+326        /*Pearson act valid*/
+327
+328        proc corr nosimple data= num_valid pearson;
+329        var default_cus12;
+330        with act:;
+331        ods output pearsoncorr=p;
+332        run;
+NOTE: PROC CORR data=WORK.NUM_VALID
+
+333
+334
+335        */cz�� z budow� modelu - poni�ej ju� model po naszym w��czaniu zmiennych /;
+336
+337
+338        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+339
+340
+341
+342        PROC LOGISTIC DATA=num_train
+343        		PLOTS(only)=ROC
+344        	;
+345
+346        	MODEL default_cus12 (Event = '1')=
+347        	act_CMax_Due
+348        	act_cus_n_loans_act
+349        	act_cus_utl
+350        	act_cus_cc
+351
+352        	app_num_job_code
+353        	app_num_cars
+354        	app_num_city
+355        	app_num_marital_status
+356        	app_num_home_status
+357
+358
+359        /
+360        		SELECTION=NONE
+361        		NOINT
+362        		CORRB
+363        		COVB
+364        		LACKFIT
+365        		AGGREGATE SCALE=NONE
+366        		RSQUARE
+367        		CTABLE
+368        		LINK=LOGIT
+369        		CLPARM=WALD
+370        		CLODDS=WALD
+371        		ALPHA=0.05
+372        	;
+373        RUN;
+NOTE: PROC LOGISTIC data=WORK.NUM_TRAIN
+
+NOTE: ODS plot written: ./ods_output/logistic_roccurve.svg
+NOTE: PROC LOGISTIC ODS Graphics generated.
+374
+375
+376        ods graphics off;
+NOTE: ODS Graphics is OFF.

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_outlier_stability",
+  "source_file": "Zadanie_3.sas",
+  "source_blob_sha": "c8ba2c4d4d7d51ca12d5846982aeec2df7f15e55",
+  "source_commit": "6e2269bb8ae87f519f3a0a927f1efeca3f351516",
+  "notes": "Outlier-share report (count_outliers macro, 3-sigma rule) on a small sample ABT; macro row-count arguments set to the sample sizes, libname via autoexec"
+}

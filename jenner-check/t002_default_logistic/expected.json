@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-04T18:15:07.275933Z",
+  "_captured_run_id": "r_1c2a87cbefc44e27a72ccb890a688e87",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PROJEKT.ABT_SAM_BEH_TRAIN has 90 observations and 25 variables.",
+    "NOTE: The data set PROJEKT.ABT_SAM_BEH_VALID has 60 observations and 25 variables.",
+    "NOTE: The data set WORK.DANE_TRAIN has 87 observations and 25 variables.",
+    "NOTE: The data set WORK.DANE_VALID has 58 observations and 25 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
